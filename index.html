@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>허니스포츠 스트링</title>
+<meta name="theme-color" content="#f1f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111917" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="허니스포츠">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f1f4f3; --card:#fff; --ink:#14211d; --sub:#566661; --line:#d5ddda;
+  --main:#0a6650; --on-main:#fff; --soft:#dfeee9; --warn:#a63c10; --warn-soft:#fbe8df;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111917; --card:#1a2421; --ink:#e8efec; --sub:#9fb0aa; --line:#31403b;
+  --main:#6fd0b2; --on-main:#0b1f19; --soft:#1f3a32; --warn:#ffa27c; --warn-soft:#40261b;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+h1{font-size:20px;margin:0}
+.brand{color:var(--main);font-weight:700;font-size:15px}
+h2{font-size:17px;margin:28px 0 10px}
+p{margin:0 0 10px}
+.sub{color:var(--sub);font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+.app{max-width:1080px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn.pri{background:var(--main);border-color:var(--main);color:var(--on-main);font-weight:600}
+.btn.bad{color:var(--warn)}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:180px;height:60px;border:0;background:none;color:var(--sub);border-top:3px solid transparent}
+nav button[aria-current=page]{color:var(--main);font-weight:700;border-top-color:var(--main)}
+.search{width:100%;height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 14px}
+.seg{display:flex;gap:8px;overflow-x:auto;margin:12px 0 16px;padding:3px}
+.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:none;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
+/* 라켓에 다는 작업표 */
+.tag{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.tag .body{border:0;background:none;text-align:left;padding:14px 16px;flex:1;width:100%}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.top b{font-size:17px}
+.tension{font-size:36px;line-height:1.15;font-weight:750;letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.tension i{font-style:normal;font-weight:400;color:var(--sub);font-size:22px;margin:0 6px}
+.tension small{font-size:14px;font-weight:400;color:var(--sub);letter-spacing:0;margin-right:5px}
+.tension small:last-child{margin:0 0 0 6px}
+.no{display:inline-block;min-width:26px;padding:0 6px;margin-right:8px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:14px;line-height:26px;text-align:center}
+.foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding:10px 12px 10px 16px}
+.foot .price{margin-right:auto}
+.badge{font-size:13px;padding:2px 8px;border-radius:5px;background:var(--soft);color:var(--main);white-space:nowrap}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.empty{padding:48px 16px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--warn-soft);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;min-height:56px}
+.row:first-child{border-top:0}
+.row>:last-child{text-align:right;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile b{display:block;font-size:25px;font-variant-numeric:tabular-nums}
+.month{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.month b{min-width:120px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,100vw);max-width:100vw;max-height:92dvh;border-radius:14px}
+dialog::backdrop{background:#0008}
+.dh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dc{padding:18px}
+.df{position:sticky;bottom:0;background:var(--bg);display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.df .pri{flex:1}
+@media(max-width:640px){dialog{width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.dh{padding-top:calc(14px + env(safe-area-inset-top))}}
+label.f{display:block;margin-bottom:14px;font-size:14px;color:var(--sub)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.two>*{min-width:0}
+label.f input.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:8px}
+.chk input{width:22px;height:22px;accent-color:var(--main)}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+#sug{margin:-6px 0 14px}
+.addrow{display:flex;gap:8px;margin-bottom:12px}
+.addrow input{min-width:0;font-size:16px}
+input.won{width:104px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.srow{display:flex;align-items:center;gap:8px}
+.srow input{font-size:16px}
+dialog.small{width:min(380px,calc(100vw - 32px));height:fit-content;margin:auto;border-radius:14px}
+dialog.small .dh{padding-top:14px}
+.total{background:var(--soft);border-radius:8px;padding:10px 14px}
+.srow2{display:block}
+.srow2>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.srow2>div+div{margin-top:8px}
+.mv{display:flex;gap:6px}
+.mv .btn{padding:8px 12px;min-width:44px}
+.btn:disabled{opacity:.35;cursor:default}
+.stk{text-align:left;width:100%}
+.lab{align-self:center;white-space:nowrap}
+@media(max-width:640px){#setForm{flex-wrap:wrap}#setForm .won{width:84px}}
+.pays{display:grid;gap:10px}
+.pays .btn{min-height:56px;font-size:17px}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:32px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div><div class="brand">허니스포츠 스트링</div><h1 id="title">작업</h1></div><button class="btn pri" data-a="new">새 작업 접수</button></header>
+  <main>
+    <div id="notice"></div>
+    <section id="v-jobs">
+      <input class="search" id="q" type="search" placeholder="이름, 전화번호, 라켓, 스트링 검색" aria-label="작업 검색">
+      <div class="seg" id="seg"></div>
+      <div class="grid" id="jobs"></div>
+    </section>
+    <section id="v-cust" hidden>
+      <input class="search" id="cq" type="search" placeholder="고객 이름, 전화번호 검색" aria-label="고객 검색" style="margin-bottom:14px">
+      <div id="custs"></div>
+    </section>
+    <section id="v-stock" hidden></section>
+    <section id="v-stat" hidden></section>
+    <section id="v-data" hidden></section>
+  </main>
+</div>
+<nav aria-label="메뉴">
+  <button data-tab="jobs">작업</button><button data-tab="cust">고객</button><button data-tab="stock">재고</button><button data-tab="stat">정산</button><button data-tab="data">설정</button>
+</nav>
+
+<dialog id="custDlg" aria-labelledby="custTitle"></dialog>
+<dialog id="stockDlg" aria-labelledby="stockTitle"></dialog>
+<dialog id="buyDlg" aria-labelledby="buyTitle"><form id="buyForm" novalidate autocomplete="off">
+  <div class="dh"><h1 id="buyTitle">롤 구매 등록</h1><button type="button" class="btn" data-a="close">닫기</button></div>
+  <div class="dc">
+    <label class="f">스트링<select name="string"></select></label>
+    <div class="two">
+      <label class="f">구매일<input name="date" type="date"></label>
+      <label class="f">수량 (롤)<input name="qty" inputmode="numeric"></label>
+      <label class="f">롤당 구매가 (원)<input name="cost" inputmode="numeric"></label>
+      <label class="f">롤당 작업 수 (자루)<input name="per" inputmode="numeric"></label>
+    </div>
+    <p class="sub" style="margin-top:-6px">200m 롤을 자루당 10m씩 쓰면 20자루입니다. 1회용 낱개 포장은 1로 적으세요.</p>
+    <p id="buySum" class="total" hidden></p>
+    <label class="f">메모<input name="memo" placeholder="구매처, 색상 등"></label>
+    <p id="buyErr" role="alert" style="color:var(--warn)"></p>
+  </div>
+  <div class="df"><button type="button" class="btn bad" id="delBuy" data-a="delstock">삭제</button><button class="btn pri">저장</button></div>
+</form></dialog>
+<dialog id="jobDlg" aria-labelledby="jobTitle"><form id="jobForm" novalidate autocomplete="off">
+  <div class="dh"><h1 id="jobTitle">새 작업 접수</h1><button type="button" class="btn" data-a="close">닫기</button></div>
+  <div class="dc">
+    <div id="picked" class="picked" hidden></div>
+    <div id="custInputs">
+      <div class="two"><label class="f">고객 이름<input name="name"></label><label class="f">전화번호<input name="phone" type="tel" inputmode="tel" placeholder="숫자만 입력"></label></div>
+      <div id="sug" class="list" hidden></div>
+    </div>
+    <label class="f">라켓<input name="racket" list="dl-racket" placeholder="예: 아스트록스 88D"></label>
+    <label class="f">스트링<select name="string"></select></label>
+    <p id="stk" class="sub" style="margin-top:-8px" hidden></p>
+    <label class="chk"><input type="checkbox" name="hybrid">가로줄은 다른 스트링 사용</label>
+    <label class="f" id="crossBox">가로줄 스트링<select name="cross"></select></label>
+    <div class="two">
+      <label class="f">가로 텐션 (lbs)<input class="big" name="tc" inputmode="decimal"></label>
+      <label class="f">세로 텐션 (lbs)<input class="big" name="tm" inputmode="decimal"></label>
+    </div>
+    <p class="sub" style="margin-top:-6px">가로를 입력하면 세로는 1 낮게 자동 입력됩니다. 세로는 직접 고칠 수 있습니다.</p>
+    <div class="two">
+      <label class="f">접수일<input name="received" type="date"></label>
+      <label class="f">금액 (원)<input name="price" inputmode="numeric"></label>
+      <label class="f">찾아갈 날<input name="due" type="date"></label>
+      <label class="f">찾아갈 시간<select name="dueTime"></select></label>
+    </div>
+      <label class="f">상태<select name="status"><option value="wait">작업 대기</option><option value="done">작업 완료</option><option value="out">전달 완료</option></select></label>
+    <label class="chk"><input type="checkbox" name="band"><span>밴드가입가 (1,000원 할인) <span class="sub">현금·계좌이체만 가능</span></span></label>
+    <p id="total" class="total" aria-live="polite" hidden></p>
+    <label class="f">결제<select name="pay"></select></label>
+    <label class="f">메모<textarea name="memo" rows="2" placeholder="매듭, 그로밋 상태, 요청 사항 등"></textarea></label>
+    <p id="err" role="alert" style="color:var(--warn)"></p>
+  </div>
+  <div class="df">
+    <button type="button" class="btn bad" id="delJob" data-a="deljob">삭제</button>
+    <button type="button" class="btn" id="dupJob" data-a="dup">같은 내용으로 새 접수</button>
+    <button type="submit" class="btn" id="moreJob" value="more">저장 후 한 자루 더</button>
+    <button type="submit" class="btn pri" value="save">저장</button>
+  </div>
+</form><datalist id="dl-racket"></datalist></dialog>
+
+<dialog id="strDlg" aria-labelledby="strTitle">
+  <div class="dh"><h1 id="strTitle">스트링 관리</h1><button type="button" class="btn" data-a="close">닫기</button></div>
+  <div class="dc"><form id="strForm" class="addrow" autocomplete="off"><input class="search" name="s" maxlength="60" placeholder="스트링 이름" aria-label="추가할 스트링 이름"><input class="search won" name="p" inputmode="numeric" placeholder="가격" aria-label="추가할 스트링 가격"><button class="btn pri">추가</button></form>
+  <p class="sub">맨 위에 있는 스트링이 새 접수의 기본값입니다. 가격을 고치면 바로 저장되고, 다음 접수부터 적용됩니다. 스트링을 삭제하거나 가격을 바꿔도 이미 접수한 작업의 기록은 그대로 남습니다.</p><div id="strList"></div></div>
+</dialog>
+
+<dialog id="msgDlg" class="small" aria-labelledby="msgTitle"></dialog>
+<dialog id="payDlg" class="small" aria-labelledby="payTitle"></dialog>
+
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(n||0).toLocaleString('ko-KR')+'원';
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md=s=>s?`${+s.slice(5,7)}월 ${+s.slice(8,10)}일`:'';
+const digits=s=>String(s||'').replace(/\D/g,'');
+// 전화번호 하이픈. 국제번호(+82)나 글자가 섞인 값은 그대로 둠
+function tel(v){
+  v=String(v||'');if(/[^\d\s-]/.test(v))return v;
+  const d=digits(v),n=d.length;let a;
+  if(/^1[568]/.test(d))a=[4,8];
+  else if(d.startsWith('02'))a=n>9?[2,6]:[2,5];
+  else if(/^050\d/.test(d))a=n>11?[4,8]:[4,7];
+  else a=n>10||d.startsWith('010')?[3,7]:[3,6];
+  return [d.slice(0,a[0]),d.slice(a[0],a[1]),d.slice(a[1])].filter(Boolean).join('-');
+}
+// 중간을 고쳐도 커서가 끝으로 튀지 않게 함
+function telInput(f){
+  const v=tel(f.value);if(v===f.value)return;
+  const k=digits(f.value.slice(0,f.selectionStart)).length;let i=0,c=0;
+  while(i<v.length&&c<k)if(/\d/.test(v[i++]))c++;
+  f.value=v;f.setSelectionRange(i,i);
+}
+const uid=()=>Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+const ST={wait:'작업 대기',done:'작업 완료',out:'전달 완료'};
+const PAY={cash:'현금',transfer:'계좌이체',card:'카드'};
+const payName=j=>!j.paid?'미결제':PAY[j.pay]||'수단 미지정';
+// price는 실제 받을 금액(할인 후), disc는 할인액
+const BAND=1000,base=j=>(j.price||0)+(j.disc||0);
+const COMMON=['BG65','BG65 Titanium','BG66 Ultimax','BG80','BG80 Power','Exbolt 65','Exbolt 63','Aerobite','Nanogy 95','Nanogy 98'];
+let db,customers=[],jobs=[],meta={},tab='jobs',filter='wait',month=ymd().slice(0,7),editing=null,pickedId=null,shownCust=null;
+
+/* ---------- 저장소 (IndexedDB) ---------- */
+const openDb=()=>new Promise((ok,no)=>{
+  const r=indexedDB.open('string-shop',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('customers',{keyPath:'id'});d.createObjectStore('jobs',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'});};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);
+});
+const all=s=>new Promise((ok,no)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+// ops: [저장소, 'put'|'delete', 값] 목록을 한 트랜잭션으로 처리
+const write=ops=>new Promise((ok,no)=>{
+  const t=db.transaction(['customers','jobs','meta'],'readwrite');
+  for(const [s,m,v] of ops)t.objectStore(s)[m](v);
+  t.oncomplete=()=>{chan&&chan.postMessage(1);ok();};t.onerror=t.onabort=()=>no(t.error);
+});
+const chan='BroadcastChannel' in window?new BroadcastChannel('string-shop'):null;
+if(chan)chan.onmessage=()=>load();
+async function load(){
+  [customers,jobs]=await Promise.all([all('customers'),all('jobs')]);
+  customers.forEach(c=>c.phone=tel(c.phone));
+  meta=Object.fromEntries((await all('meta')).map(x=>[x.k,x.v]));
+  render();
+}
+async function commit(ops){
+  try{await write(ops);await load();return true;}
+  catch(e){toast('저장하지 못했습니다. 저장 공간을 확인해 주세요.');console.error(e);return false;}
+}
+const cust=id=>customers.find(c=>c.id===id)||{name:'(삭제된 고객)',phone:''};
+const hm=(d=new Date())=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const ampm=t=>{if(!t)return '';const h=+t.slice(0,2),m=+t.slice(3);return `${h===12?'낮':h<12?'오전':'오후'} ${h%12||12}시${m?` ${m}분`:''}`;};
+// 오전 6시~오후 11시. 예전에 분까지 저장한 값은 그 작업에서만 선택지로 남김
+const hourOpts=v=>'<option value="">시간 미정</option>'+uniq([...Array.from({length:18},(_,i)=>String(i+6).padStart(2,'0')+':00'),v]).sort().map(t=>`<option value="${esc(t)}">${ampm(t)}</option>`).join('');
+// 찾아갈 날·시간이 빠른 순. 시간이 없으면 그날 마지막, 날짜가 없으면 맨 뒤, 같으면 먼저 접수한 순
+const dueKey=j=>j.due?j.due+' '+(j.dueTime||'99:99'):'9999';
+const byDue=(a,b)=>dueKey(a).localeCompare(dueKey(b))||a.received.localeCompare(b.received)||a.created-b.created;
+const isLate=j=>!!j.due&&(j.due<ymd()||(j.due===ymd()&&!!j.dueTime&&j.dueTime<hm()));
+function dueText(j){
+  const t=new Date();t.setDate(t.getDate()+1);
+  return (j.due===ymd()?'오늘':j.due===ymd(t)?'내일':md(j.due))+(j.dueTime?' '+ampm(j.dueTime):'');
+}
+const byNew=(a,b)=>b.received.localeCompare(a.received)||b.created-a.created;
+
+const uniq=a=>[...new Set(a.filter(Boolean))];
+const sortStr=a=>uniq(a).sort((x,y)=>x.localeCompare(y,'ko',{numeric:true}));
+// 목록을 한 번도 고치지 않았다면 기본 목록 + 지금까지 쓴 줄
+const strList=()=>meta.strings||sortStr([...COMMON,...jobs.flatMap(j=>[j.string,j.cross])]);
+
+/* ---------- 재고 ----------
+   meta.stock 항목: {id,type:'buy',string,date,qty,cost,per,memo} 또는 {id,type:'set',string,date,left}
+   현재 재고 = 마지막으로 맞춘 수량(없으면 0) + 그 뒤 구매 - 그 뒤 작업 완료. 단위는 자루 */
+const LOW=5,r1=n=>Math.round(n*10)/10;
+const entries=n=>(meta.stock||[]).filter(e=>e.string===n).sort((a,b)=>a.created-b.created);
+function stockOf(n){
+  const es=entries(n);if(!es.length)return null;
+  const set=es.filter(e=>e.type==='set').pop(),from=set?set.created:es[0].created;
+  let left=set?set.left:0;
+  for(const e of es)if(e.type==='buy'&&(!set||e.created>from))left+=e.qty*e.per;
+  // 가로·세로가 다른 스트링이면 반 자루씩 차감
+  for(const j of jobs)if(j.status!=='wait'&&j.doneAt>=from){const c=j.cross||j.string;left-=(j.string===n?.5:0)+(c===n?.5:0);}
+  const buys=es.filter(e=>e.type==='buy').sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created),last=buys[buys.length-1];
+  return {left:r1(left),per:last?last.per:0,last,es};
+}
+function stockText(k){
+  if(k.left<0)return '확인 필요';
+  if(k.per===1)return `${k.left}개`;
+  if(!k.per)return `${k.left}자루분`;
+  const f=Math.floor(k.left/k.per),m=r1(k.left-f*k.per);
+  return f?`${f}롤${m?` + ${m}자루분`:''}`:`${m}자루분`;
+}
+const putStock=l=>{meta.stock=l;return ['meta','put',{k:'stock',v:l}];};
+function renderStock(){
+  const names=uniq([...strList(),...(meta.stock||[]).map(e=>e.string)]),on=names.filter(n=>entries(n).length),off=names.filter(n=>!entries(n).length);
+  $('#v-stock').innerHTML=`<div class="btns" style="margin-bottom:14px"><button class="btn pri" data-a="buy">롤 구매 등록</button></div>
+  ${on.length?`<div class="grid">${on.map(n=>{const k=stockOf(n),b=k.last;return `<button class="tile stk" data-a="stock" data-id="${esc(n)}"><span class="top"><span>${esc(n)}</span>${k.left<=0?`<span class="badge w">${k.left<0?`${-k.left}자루 초과`:'재고 없음'}</span>`:k.left<=LOW?'<span class="badge w">얼마 안 남음</span>':''}</span><b>${stockText(k)}</b><span class="sub">${k.per>1&&k.left>=k.per?`모두 ${k.left}자루분<br>`:''}${b?`${b.cost?`롤당 ${won(b.cost)} · 자루당 ${won(Math.round(b.cost/b.per))}`:'구매가 미입력'}<br>${esc(b.date)} 구매`:'구매 기록 없음'}</span></button>`;}).join('')}</div>`:'<div class="empty sub">아직 등록한 재고가 없습니다. ‘롤 구매 등록’을 눌러 가지고 있는 롤부터 넣으세요.</div>'}
+  <p class="sub" style="margin-top:14px">작업 완료로 바꾸면 재고에서 1자루씩 빠집니다. 재고를 등록하기 전에 완료한 작업은 빼지 않습니다.</p>
+  ${off.length?`<h2>재고 미등록</h2><p class="sub">${off.map(esc).join(', ')}</p>`:''}`;
+}
+let shownStr=null,buyId=null;
+function drawStock(){
+  const n=shownStr,k=stockOf(n);if(!k)return $('#stockDlg').close();
+  if($('#stockDlg').contains(toastEl))document.body.append(toastEl);
+  const buys=k.es.filter(e=>e.type==='buy'),sum=buys.reduce((a,e)=>a+e.qty*e.cost,0);
+  $('#stockDlg').innerHTML=`<div class="dh"><h1 id="stockTitle">${esc(n)}</h1><button class="btn" data-a="close">닫기</button></div><div class="dc">
+  <div class="tiles"><div class="tile"><span class="sub">현재 재고</span><b>${stockText(k)}</b><span class="sub">${k.left}자루분</span></div><div class="tile"><span class="sub">총 구매</span><b>${won(sum)}</b><span class="sub">${buys.reduce((a,e)=>a+e.qty,0)}롤</span></div></div>
+  <h2>실제 재고로 맞추기</h2><p class="sub">남은 양이 다르거나 쓰던 롤이 있으면 지금 남은 만큼 적어 주세요.</p>
+  <form id="setForm" class="addrow" autocomplete="off">${k.per>1?'<input class="search won" name="roll" inputmode="numeric" placeholder="새 롤" aria-label="새 롤 수"><span class="lab">롤 +</span>':''}<input class="search won" name="one" inputmode="decimal" placeholder="0" aria-label="${k.per===1?'개수':'남은 자루 수'}"><span class="lab">${k.per===1?'개':'자루분'}</span><button class="btn">맞추기</button></form>
+  <h2>기록</h2><div class="list">${[...k.es].reverse().map(e=>e.type==='buy'?`<button class="row" data-a="editbuy" data-id="${esc(e.id)}"><span>${esc(e.date)} 구매 ${e.qty}롤<br><span class="sub">롤당 ${won(e.cost)} · ${e.per}자루${e.memo?` · ${esc(e.memo)}`:''}</span></span><b class="num">${won(e.qty*e.cost)}</b></button>`:`<div class="row"><span>${esc(e.date)} 재고 맞춤<br><span class="sub">${e.left}자루분으로</span></span><button class="btn bad" data-a="delset" data-id="${esc(e.id)}">삭제</button></div>`).join('')}</div></div>
+  <div class="df"><button class="btn pri" data-a="buy" data-id="${esc(n)}">롤 구매 등록</button></div>`;
+}
+async function dropStock(id){
+  const e=(meta.stock||[]).find(x=>x.id===id);if(!e)return;
+  if(await commit([putStock(meta.stock.filter(x=>x.id!==id))]))toast('기록을 삭제했습니다.',()=>commit([putStock([...meta.stock,e])]));
+}
+
+/* ---------- 화면 ---------- */
+function tension(j){return j.tm==null?'<span class="sub" style="font-size:18px">텐션 미정</span>':`<small>가로</small>${j.tc}<i>×</i><small>세로</small>${j.tm}<small>lbs</small>`;}
+function strings(j){return esc(j.string||'스트링 미정')+(j.cross?` / 가로 ${esc(j.cross)}`:'');}
+function card(j,no){
+  const c=cust(j.customerId),over=isLate(j)&&j.status==='wait',soon=j.status==='wait'&&j.due&&j.due<=ymd();
+  const due=j.due&&j.status!=='out'?`<span class="badge ${soon?'w':''}">${over?`기한 지남 · ${dueText(j)}`:`${dueText(j)}까지`}</span>`:`<span class="badge">${ST[j.status]}</span>`;
+  const sms=j.status==='done'?`<button class="btn" data-a="msg" data-id="${esc(j.id)}">완료 알림</button>`:'';
+  const next=j.status==='wait'?'작업 완료':j.status==='done'?'전달 완료':'';
+  return `<article class="tag"><button class="body" data-a="edit" data-id="${esc(j.id)}">
+    <span class="top"><b>${no?`<span class="no">${no}</span>`:''}${esc(c.name)}</b>${due}</span>
+    <div class="tension">${tension(j)}</div>
+    <div>${strings(j)}</div><div class="sub">${esc(j.racket||'라켓 미입력')} · ${md(j.received)} 접수</div>
+    ${j.memo?`<div class="sub">메모: ${esc(j.memo)}</div>`:''}</button>
+    <div class="foot"><span class="price num">${won(j.price)}${j.disc?`<br><span class="sub">밴드가 -${won(j.disc)}</span>`:''}</span>
+    ${j.paid?`<span class="badge">${payName(j)}</span>`:j.price?`<button class="btn bad" data-a="pay" data-id="${esc(j.id)}">결제 받기</button>`:''}${sms}
+    ${next?`<button class="btn pri" data-a="next" data-id="${esc(j.id)}">${next}</button>`:''}</div></article>`;
+}
+function renderJobs(){
+  const q=$('#q').value.trim().toLowerCase(),qd=/^[\d\s-]+$/.test(q)?digits(q):'';
+  const n=s=>jobs.filter(j=>j.status===s).length;
+  $('#seg').hidden=!!q;
+  $('#seg').innerHTML=[['wait','작업 대기'],['done','찾아갈 라켓'],['out','전달 완료'],['all','전체']].map(([k,t])=>`<button data-a="filter" data-id="${k}" aria-pressed="${filter===k}">${t} ${k==='all'?jobs.length:n(k)}</button>`).join('');
+  let l;
+  if(q)l=jobs.filter(j=>{const c=cust(j.customerId);return [c.name,j.racket,j.string,j.cross,j.memo].join(' ').toLowerCase().includes(q)||(qd&&digits(c.phone).includes(qd));}).sort(byNew);
+  else l=jobs.filter(j=>filter==='all'||j.status===filter).sort(filter==='wait'||filter==='done'?byDue:byNew);
+  $('#jobs').style.display=l.length?'':'block';
+  $('#jobs').style.marginTop=q?'16px':'';
+  const msg=q?'검색 결과가 없습니다.':!jobs.length?'아직 접수한 작업이 없습니다. ‘새 작업 접수’를 눌러 첫 라켓을 등록하세요.':filter==='wait'?'대기 중인 작업이 없습니다.':'해당하는 작업이 없습니다.';
+  $('#jobs').innerHTML=l.slice(0,300).map((j,i)=>card(j,!q&&filter==='wait'?i+1:0)).join('')+(l.length>300?'<p class="sub">최근 300건만 표시합니다. 이전 작업은 검색으로 찾으세요.</p>':'')||`<div class="empty sub">${msg}</div>`;
+}
+function renderCust(){
+  const q=$('#cq').value.trim().toLowerCase(),d=digits(q);
+  const l=customers.filter(c=>c.name.toLowerCase().includes(q)||(d&&digits(c.phone).includes(d))).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  $('#custs').innerHTML=l.length?`<div class="list">${l.map(c=>{const h=jobs.filter(j=>j.customerId===c.id).sort(byNew);return `<button class="row" data-a="cust" data-id="${esc(c.id)}"><span><b>${esc(c.name)}</b><br><span class="sub">${esc(c.phone||'전화번호 없음')}</span></span><span class="sub">${h.length}건${h[0]?`<br>최근 ${md(h[0].received)}`:''}</span></button>`;}).join('')}</div>`:`<div class="empty sub">${customers.length?'검색 결과가 없습니다.':'작업을 접수하면 고객이 자동으로 등록됩니다.'}</div>`;
+}
+function renderStat(){
+  const l=jobs.filter(j=>j.received.startsWith(month)),sum=a=>a.reduce((s,j)=>s+(j.price||0),0);
+  const un=jobs.filter(j=>!j.paid&&j.price).sort(byNew),cnt={};
+  l.forEach(j=>[...new Set([j.string,j.cross].filter(Boolean))].forEach(s=>cnt[s]=(cnt[s]||0)+1));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('#v-stat').innerHTML=`<div class="month"><button class="btn" data-a="mon" data-id="-1" aria-label="이전 달">‹</button><b>${month.slice(0,4)}년 ${+month.slice(5)}월</b><button class="btn" data-a="mon" data-id="1" aria-label="다음 달">›</button></div>
+  <div class="tiles"><div class="tile"><span class="sub">접수</span><b>${l.length}건</b></div><div class="tile"><span class="sub">작업 금액</span><b>${won(sum(l))}</b></div><div class="tile"><span class="sub">받은 금액</span><b>${won(sum(l.filter(j=>j.paid)))}</b></div></div>
+  ${(b=>b.length?`<p style="margin-top:12px">이 달 스트링 구매 <b class="num">${won(b.reduce((a,e)=>a+e.qty*e.cost,0))}</b> <span class="sub">${b.reduce((a,e)=>a+e.qty,0)}롤</span></p>`:'')((meta.stock||[]).filter(e=>e.type==='buy'&&e.date.startsWith(month)))}
+  <p class="sub" style="margin-top:10px">접수일 기준으로 집계합니다.${l.some(j=>j.disc)?` 밴드가입가 할인 ${l.filter(j=>j.disc).length}건, ${won(l.reduce((a,j)=>a+(j.disc||0),0))}을 뺀 금액입니다.`:''}</p>
+  <h2>결제수단별 받은 금액</h2><div class="list">${[...Object.keys(PAY),''].map(k=>{const a=l.filter(j=>j.paid&&j.price&&(PAY[j.pay]?j.pay:'')===k);return k||a.length?`<div class="row"><span>${PAY[k]||'수단 미지정'} <span class="sub">${a.length}건</span></span><b class="num">${won(sum(a))}</b></div>`:'';}).join('')}</div>
+  <h2>많이 쓴 스트링</h2>${top.length?`<div class="list">${top.map(([s,n])=>`<div class="row"><span>${esc(s)}</span><span class="num">${n}건</span></div>`).join('')}</div>`:'<p class="sub">이 달에 기록된 스트링이 없습니다.</p>'}
+  <h2>미결제 전체 ${un.length?`· ${un.length}건 ${won(sum(un))}`:''}</h2>${un.length?`<div class="list">${un.map(j=>`<button class="row" data-a="edit" data-id="${esc(j.id)}"><span>${esc(cust(j.customerId).name)}<br><span class="sub">${md(j.received)} · ${strings(j)}</span></span><b class="num">${won(j.price)}</b></button>`).join('')}</div>`:'<p class="sub">미결제 작업이 없습니다.</p>'}`;
+}
+function renderData(){
+  $('#v-data').innerHTML=`<h2 style="margin-top:0">스트링</h2><p class="sub">접수할 때 고를 수 있는 스트링 ${strList().length}종</p><button class="btn" data-a="strings">스트링·가격 관리</button>
+  <h2>백업</h2><p>기록은 이 기기의 브라우저 안에만 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 정기적으로 백업하세요.</p>
+  <p class="sub">작업 ${jobs.length}건 · 고객 ${customers.length}명 · 마지막 백업 ${meta.backup?new Date(meta.backup).toLocaleDateString('ko-KR'):'없음'}</p>
+  <div class="btns"><button class="btn pri" data-a="export">백업 파일 저장</button><button class="btn" data-a="import">백업 파일 불러오기</button><button class="btn" data-a="csv">엑셀용 CSV 저장</button></div>
+  <h2>다른 기기로 옮기기</h2><p>이 기기에서 백업 파일을 저장하고, 옮길 기기에서 불러오세요. 불러와도 원래 있던 기록은 지워지지 않고 합쳐지며, 같은 작업은 나중에 수정한 내용이 남습니다. 한쪽에서 삭제한 작업은 다른 쪽 백업을 불러오면 다시 나타날 수 있습니다.</p>
+  <p class="sub">백업 파일에는 고객 이름과 전화번호가 들어 있으니 보관에 주의하세요.</p>`;
+}
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#title').textContent={jobs:'작업',cust:'고객',stock:'재고',stat:'정산',data:'설정'}[tab];
+  ['jobs','cust','stock','stat','data'].forEach(t=>$('#v-'+t).hidden=t!==tab);
+  ({jobs:renderJobs,cust:renderCust,stock:renderStock,stat:renderStat,data:renderData})[tab]();
+  const old=jobs.length>=5&&Date.now()-(meta.backup||0)>14*864e5;
+  $('#notice').innerHTML=old&&tab!=='data'?`<div class="notice"><span>${meta.backup?'백업한 지 2주가 지났습니다.':'아직 백업한 적이 없습니다.'}</span><button class="btn" data-a="export">지금 백업</button></div>`:'';
+  if($('#custDlg').open)drawCust();
+  if($('#stockDlg').open)drawStock();
+  if($('#strDlg').open&&!document.activeElement.dataset.price)drawStr();
+}
+let tt;const toastEl=$('#toast');
+function toast(m,undo){
+  // 열린 창에 가리지 않도록 맨 위 창 안에 표시
+  const t=toastEl;([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(t);t.innerHTML=`<span>${esc(m)}</span>`;
+  if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{t.hidden=true;undo();};t.append(b);}
+  t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:3000);
+}
+
+/* ---------- 작업 입력 ---------- */
+const F=$('#jobForm').elements;
+function drawPicked(){
+  const c=pickedId&&customers.find(x=>x.id===pickedId);
+  $('#picked').hidden=!c;$('#custInputs').hidden=!!c;
+  if(c)$('#picked').innerHTML=`<span><b>${esc(c.name)}</b> <span class="sub">${esc(c.phone)}</span></span><button type="button" class="btn" data-a="unpick">고객 변경</button>`;
+}
+function openJob(j,isNew){
+  tmManual=autoPrice=false;editing=isNew?null:j.id;pickedId=j.customerId||null;
+  $('#jobForm').reset();$('#err').textContent='';$('#sug').hidden=true;
+  $('#jobTitle').textContent=isNew?'새 작업 접수':'작업 수정';
+  F.dueTime.innerHTML=hourOpts(j.dueTime);
+  for(const k of ['racket','received','due','dueTime','memo'])F[k].value=j[k]||'';
+  setStr('string',j.string);setStr('cross',j.cross);
+  F.tm.value=j.tm??'';F.tc.value=j.tc??'';F.price.value=base(j)?base(j).toLocaleString('ko-KR'):'';
+  F.status.value=j.status||'wait';
+  F.pay.innerHTML='<option value="">미결제</option>'+Object.entries(PAY).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')+(j.paid&&!PAY[j.pay]?'<option value="etc">결제됨 (수단 미지정)</option>':'');
+  F.pay.value=j.paid?(PAY[j.pay]?j.pay:'etc'):'';F.band.checked=!!j.band;F.hybrid.checked=!!j.cross;$('#crossBox').hidden=!j.cross;
+  $('#delJob').hidden=$('#dupJob').hidden=isNew;$('#moreJob').hidden=!isNew;
+  const opt=a=>[...new Set(a.filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('');
+  const s=[...jobs].sort(byNew);
+  $('#dl-racket').innerHTML=opt(s.map(x=>x.racket));
+  strAuto=isNew&&j.string===undefined;
+  if(strAuto){setStr('string',strList()[0]);if(F.string.value)fillPrice();}
+  drawTotal();drawPicked();
+  if(!$('#jobDlg').open)$('#jobDlg').showModal();
+  $('#jobDlg').scrollTop=0;
+  if(isNew)(pickedId?F.racket:F.name).focus();
+}
+const fresh=j=>({...j,id:undefined,status:'wait',paid:false,pay:'',received:ymd(),due:'',dueTime:''});
+function pick(id){
+  pickedId=id;drawPicked();
+  // 비어 있는 칸만 지난 작업 내용으로 채움
+  const last=jobs.filter(j=>j.customerId===id).sort(byNew)[0];
+  if(last&&!editing&&!F.racket.value&&(strAuto||!F.string.value)&&!F.tm.value&&(autoPrice||!F.price.value)){
+    strAuto=false;
+    F.racket.value=last.racket;setStr('string',last.string);setStr('cross',last.cross);F.hybrid.checked=!!last.cross;$('#crossBox').hidden=!last.cross;
+    F.tm.value=last.tm??'';F.tc.value=last.tc??'';const p=priceOf(last.string)||base(last);F.price.value=p?p.toLocaleString('ko-KR'):'';autoPrice=true;F.band.checked=!!last.band&&F.pay.value!=='card';drawTotal();
+    toast('지난번 작업 내용으로 채웠습니다.');
+  }
+  F.racket.focus();
+}
+function suggest(){
+  const n=F.name.value.trim().toLowerCase(),p=digits(F.phone.value);
+  const l=n||p.length>=3?customers.filter(c=>(!n||c.name.toLowerCase().includes(n))&&(!p||digits(c.phone).includes(p))).slice(0,5):[];
+  $('#sug').hidden=!l.length;
+  $('#sug').innerHTML=l.map(c=>`<button type="button" class="row" data-a="pick" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><span class="sub">${esc(c.phone||'전화번호 없음')}</span></button>`).join('');
+}
+F.name.oninput=F.phone.oninput=suggest;
+document.addEventListener('input',e=>{if(e.target.type==='tel'&&!e.isComposing)telInput(e.target);});
+F.hybrid.onchange=()=>{$('#crossBox').hidden=!F.hybrid.checked;if(F.hybrid.checked)F.cross.focus();};
+F.price.oninput=()=>{wonIn(F.price);autoPrice=false;drawTotal();};
+function drawTotal(){
+  const b=+digits(F.price.value),d=F.band.checked?Math.min(BAND,b):0;
+  F.band.disabled=F.pay.value==='card';
+  $('#total').hidden=!d;$('#total').innerHTML=`받을 금액 <b class="num">${won(b-d)}</b> <span class="sub num">${won(b)} - 밴드 할인 ${won(d)}</span>`;
+}
+F.band.onchange=drawTotal;
+F.pay.onchange=()=>{if(F.pay.value==='card'&&F.band.checked){F.band.checked=false;toast('카드 결제는 밴드가입가 할인이 적용되지 않아 해제했습니다.');}drawTotal();};
+let addFor=null,tmManual=false,autoPrice=false,strAuto=false;
+// 가로 텐션을 적으면 세로 = 가로 - 1 (세로를 직접 고친 뒤에는 건드리지 않음)
+F.tc.addEventListener('input',()=>{
+  if(tmManual)return;
+  const v=Number(F.tc.value.trim().replace(',','.'));
+  F.tm.value=F.tc.value.trim()&&v>=6?Math.round((v-1)*100)/100:'';
+});
+F.tm.addEventListener('input',()=>{tmManual=!!F.tm.value.trim();});
+const priceOf=n=>meta.prices&&Object.hasOwn(meta.prices,n)?meta.prices[n]:0;
+const wonIn=f=>{const d=digits(f.value).slice(0,9);f.value=d?(+d).toLocaleString('ko-KR'):'';return +d;};
+const savePrice=(n,v)=>{const p={...meta.prices};if(v)p[n]=v;else delete p[n];meta.prices=p;return ['meta','put',{k:'prices',v:p}];};
+// 삭제한 줄이라도 이 작업에 기록된 값이면 선택지에 남겨 둠
+const fld=k=>k==='buy'?$('#buyForm').elements.string:F[k];
+function showStk(){const k=F.string.value&&stockOf(F.string.value);$('#stk').hidden=!k;if(k){$('#stk').textContent=k.left<=0?'재고가 없습니다. 재고 메뉴에서 확인해 주세요.':`재고 ${stockText(k)}`;$('#stk').style.color=k.left<=LOW?'var(--warn)':'';}}
+function setStr(k,v){
+  v=v||'';fld(k).innerHTML='<option value="">선택 안 함</option>'+uniq([...strList(),v]).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+'<option data-add>+ 새 스트링 추가…</option>';
+  fld(k).value=v;fld(k).dataset.prev=v;if(k==='string')showStk();
+}
+const putStr=l=>{meta.strings=uniq(l);return ['meta','put',{k:'strings',v:meta.strings}];};
+function strChange(k){
+  const f=fld(k);
+  if(f.selectedOptions[0]&&'add' in f.selectedOptions[0].dataset){f.value=f.dataset.prev;act.strings(null,null,k);return;}
+  f.dataset.prev=f.value;if(k==='string'){strAuto=false;fillPrice();showStk();}
+  if(k==='buy')buyDefaults();
+}
+F.string.addEventListener('change',()=>strChange('string'));F.cross.addEventListener('change',()=>strChange('cross'));
+function drawStr(){
+  const l=strList();
+  $('#strList').innerHTML=l.length?`<div class="list">${l.map((x,i)=>{const e=esc(x),mv=(d,t,n,off)=>`<button type="button" class="btn" data-a="mvstr" data-id="${e}" data-to="${d}" aria-label="${e} ${n}" ${off?'disabled':''}>${t}</button>`;return `<div class="row srow2"><div><span>${e} ${i?'':'<span class="badge">기본</span>'}</span><span class="mv">${mv('top','맨 위로','맨 위로',!i)}${mv('up','▲','위로',!i)}${mv('down','▼','아래로',i===l.length-1)}</span></div><div><span class="srow"><input class="search won" inputmode="numeric" data-price="${e}" value="${priceOf(x)?priceOf(x).toLocaleString('ko-KR'):''}" placeholder="가격" aria-label="${e} 가격">원</span><button type="button" class="btn bad" data-a="delstr" data-id="${e}" aria-label="${e} 삭제">삭제</button></div></div>`;}).join('')}</div>`:'<div class="empty sub">등록된 스트링이 없습니다. 위에서 추가하세요.</div>';
+}
+/* 롤 구매 */
+const B=$('#buyForm').elements;
+function openBuy(e,n){
+  buyId=e?e.id:null;$('#buyForm').reset();$('#buyErr').textContent='';$('#buyTitle').textContent=e?'구매 기록 수정':'롤 구매 등록';$('#delBuy').hidden=!e;
+  setStr('buy',e?e.string:n||'');B.date.value=e?e.date:ymd();B.qty.value=e?e.qty:1;B.cost.value=e&&e.cost?e.cost.toLocaleString('ko-KR'):'';B.per.value=e?e.per:20;B.memo.value=e?e.memo:'';
+  if(!e&&n)buyDefaults();buySum();$('#buyDlg').showModal();
+}
+// 같은 스트링을 산 적이 있으면 지난 구매가와 작업 수를 채움
+function buyDefaults(){
+  const k=!buyId&&stockOf(B.string.value);
+  if(k&&k.last){B.per.value=k.last.per;B.cost.value=k.last.cost?k.last.cost.toLocaleString('ko-KR'):'';}
+  buySum();
+}
+function buySum(){
+  const q=+digits(B.qty.value),c=+digits(B.cost.value),p=+digits(B.per.value);
+  $('#buySum').hidden=!(q&&c&&p);$('#buySum').innerHTML=`합계 <b class="num">${won(q*c)}</b> <span class="sub">${q*p}자루분 · 자루당 ${won(Math.round(c/(p||1)))}</span>`;
+}
+B.string.addEventListener('change',()=>strChange('buy'));
+B.cost.addEventListener('input',()=>wonIn(B.cost));
+$('#buyForm').addEventListener('input',buySum);
+$('#buyForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const fail=(m,f)=>{$('#buyErr').textContent=m;f.focus();toast(m);},int=f=>/^\d+$/.test(f.value.trim())?+f.value:0;
+  const qty=int(B.qty),per=int(B.per);
+  if(!B.string.value)return fail('스트링을 골라 주세요.',B.string);
+  if(!B.date.value)return fail('구매일을 입력해 주세요.',B.date);
+  if(!(qty>0&&qty<1000))return fail('수량을 1 이상의 숫자로 입력해 주세요.',B.qty);
+  if(!(per>0&&per<1000))return fail('롤당 작업 수를 1 이상의 숫자로 입력해 주세요.',B.per);
+  const all=meta.stock||[],old=all.find(x=>x.id===buyId);
+  const e={id:old?old.id:uid(),type:'buy',string:B.string.value,date:B.date.value,qty,cost:+digits(B.cost.value),per,memo:B.memo.value.trim(),created:old?old.created:Date.now(),updated:Date.now()};
+  if(await commit([putStock([...all.filter(x=>x.id!==e.id),e])])){$('#buyDlg').close();toast(`${e.string} 구매를 저장했습니다.`);}
+};
+$('#stockDlg').addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=ev.target.elements,k=stockOf(shownStr),num=x=>x&&x.value.trim()?Number(x.value.trim().replace(',','.')):0;
+  if(!f.one.value.trim()&&!(f.roll&&f.roll.value.trim()))return toast('남은 양을 입력해 주세요.');
+  const left=r1(num(f.roll)*k.per+num(f.one));
+  if(!(left>=0&&left<100000))return toast('남은 양을 숫자로 입력해 주세요.');
+  const e={id:uid(),type:'set',string:shownStr,date:ymd(),left,created:Date.now(),updated:Date.now()};
+  if(await commit([putStock([...meta.stock,e])]))toast(`재고를 ${left}자루분으로 맞췄습니다.`,()=>commit([putStock(meta.stock.filter(x=>x.id!==e.id))]));
+});
+$('#strForm').elements.p.oninput=e=>wonIn(e.target);
+$('#strList').addEventListener('input',e=>wonIn(e.target));
+$('#strList').addEventListener('change',async e=>{const n=e.target.dataset.price,v=wonIn(e.target);if(await commit([savePrice(n,v)]))toast(v?`${n} 가격을 ${won(v)}으로 저장했습니다.`:`${n} 가격을 지웠습니다.`);});
+$('#strForm').onsubmit=async e=>{
+  e.preventDefault();const i=e.target.elements.s,pf=e.target.elements.p,pv=wonIn(pf),v=i.value.trim().replace(/\s+/g,' ');
+  if(!v)return toast('스트링 이름을 입력해 주세요.');
+  const dup=strList().find(x=>x.toLowerCase()===v.toLowerCase());
+  if(dup&&!addFor)return toast(`${dup}은(는) 이미 있습니다. 가격은 아래 목록에서 고쳐 주세요.`);
+  const ops=dup?[]:[putStr([...strList(),v])];
+  if(pv)ops.push(savePrice(dup||v,pv));
+  if(ops.length&&!await commit(ops))return;
+  i.value=pf.value='';
+  // 접수 화면에서 열었으면 추가한 줄을 바로 선택
+  if(addFor){const k=addFor;$('#strDlg').close();setStr(k,dup||v);if(k==='string'){strAuto=false;fillPrice();}if(k==='buy')buyDefaults();}
+  toast(`${dup||v} ${dup?'선택했습니다.':'추가했습니다.'}`);
+};
+$('#strDlg').addEventListener('close',()=>{addFor=null;if($('#jobDlg').open)for(const k of ['string','cross'])setStr(k,F[k].value);if($('#buyDlg').open)setStr('buy',fld('buy').value);});
+// 등록한 가격이 있으면 그 가격, 없으면 최근 접수 금액을 넣음
+function fillPrice(){
+  const n=F.string.value,reg=priceOf(n);
+  if(!reg&&F.price.value&&!autoPrice)return;
+  const last=n&&jobs.filter(j=>j.string===n&&j.price).sort(byNew)[0],v=reg||(last?base(last):0);
+  F.price.value=v?v.toLocaleString('ko-KR'):'';autoPrice=true;drawTotal();
+}
+$('#jobForm').onsubmit=async e=>{
+  e.preventDefault();
+  const more=e.submitter&&e.submitter.value==='more';
+  const fail=(m,f)=>{$('#err').textContent=m;f.focus();toast(m);};
+  const name=F.name.value.trim(),phone=tel(F.phone.value.trim());
+  if(!pickedId&&!name)return fail('고객 이름을 입력해 주세요.',F.name);
+  const num=f=>{const s=f.value.trim().replace(',','.');return s===''?null:Number(s);};
+  let tm=num(F.tm),tc=num(F.tc);
+  for(const [v,f] of [[tm,F.tm],[tc,F.tc]])if(v!==null&&!(v>=5&&v<=90))return fail('텐션은 5~90 사이의 숫자(lbs)로 입력해 주세요.',f);
+  if(tm===null&&tc!==null)return fail('세로 텐션을 입력해 주세요.',F.tm);
+  if(tc===null)tc=tm;
+  if(!F.received.value)return fail('접수일을 입력해 주세요.',F.received);
+  if(F.dueTime.value&&!F.due.value)return fail('찾아갈 날도 함께 입력해 주세요.',F.due);
+  if(F.due.value&&F.due.value<F.received.value)return fail('찾아갈 날이 접수일보다 빠릅니다.',F.due);
+  const ops=[];let cid=pickedId;
+  if(!cid){
+    const same=customers.filter(c=>c.name===name);
+    let m=same.find(c=>digits(c.phone)===digits(phone)&&digits(phone));
+    if(!m&&same.length===1&&(!phone||!same[0].phone)&&confirm(`${name}님(${same[0].phone||'전화번호 없음'})이 이미 등록되어 있습니다. 같은 고객인가요?\n\n확인: 같은 고객 / 취소: 새 고객으로 등록`)){
+      m=same[0];if(phone)ops.push(['customers','put',{...m,phone,updated:Date.now()}]);
+    }
+    if(m)cid=m.id;else{cid=uid();ops.push(['customers','put',{id:cid,name,phone,memo:'',updated:Date.now()}]);}
+  }
+  const old=editing&&jobs.find(j=>j.id===editing);
+  const band=F.band.checked&&F.pay.value!=='card',gross=+digits(F.price.value),disc=band?Math.min(BAND,gross):0;
+  const j={id:editing||uid(),customerId:cid,racket:F.racket.value.trim(),string:F.string.value,cross:F.hybrid.checked?F.cross.value:'',tm,tc,received:F.received.value,due:F.due.value,dueTime:F.dueTime.value,price:gross-disc,disc,band,status:F.status.value,paid:!!F.pay.value,pay:PAY[F.pay.value]?F.pay.value:'',memo:F.memo.value.trim(),doneAt:F.status.value==='wait'?0:old&&old.status!=='wait'?old.doneAt||0:Date.now(),created:old?old.created:Date.now(),updated:Date.now()};
+  ops.push(['jobs','put',j]);
+  if(!await commit(ops))return;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if(more){openJob({...fresh(j),due:j.due,dueTime:j.dueTime,received:j.received,racket:'',memo:''},true);toast('저장했습니다. 다음 라켓을 입력하세요.');}
+  else{$('#jobDlg').close();if(old&&old.status==='wait'&&j.status==='done')act.msg(j.id);toast('저장했습니다.');}
+};
+
+/* ---------- 고객 상세 ---------- */
+function drawCust(){
+  if($('#custDlg').contains(toastEl))document.body.append(toastEl);
+  const c=customers.find(x=>x.id===shownCust);if(!c)return $('#custDlg').close();
+  const h=jobs.filter(j=>j.customerId===c.id).sort(byNew);
+  $('#custDlg').innerHTML=`<div class="dh"><h1 id="custTitle">${esc(c.name)}</h1><button class="btn" data-a="close">닫기</button></div>
+  <div class="dc"><div class="two"><label class="f">이름<input id="cn" value="${esc(c.name)}"></label><label class="f">전화번호<input id="cp" type="tel" value="${esc(c.phone)}"></label></div>
+  <label class="f">고객 메모<textarea id="cm" rows="2" placeholder="선호 텐션, 요청 사항 등">${esc(c.memo)}</textarea></label>
+  <div class="btns"><button class="btn" data-a="savecust">고객 정보 저장</button>${h.length?'':'<button class="btn bad" data-a="delcust">고객 삭제</button>'}</div>
+  <h2>작업 이력 ${h.length}건</h2>${h.length?`<div class="list">${h.map(j=>`<button class="row" data-a="edit" data-id="${esc(j.id)}"><span><b class="num">${j.tm==null?'텐션 미정':`가로 ${j.tc} × 세로 ${j.tm}`}</b> ${strings(j)}<br><span class="sub">${esc(j.received)} · ${esc(j.racket||'라켓 미입력')}</span></span><span class="num">${won(j.price)}<br><span class="sub">${j.price&&!j.paid?'미결제':ST[j.status]}</span></span></button>`).join('')}</div>`:'<p class="sub">작업 이력이 없습니다.</p>'}</div>
+  <div class="df"><button class="btn pri" data-a="custnew">${h.length?'지난번과 같게 접수':'새 작업 접수'}</button></div>`;
+}
+
+/* ---------- 백업 ---------- */
+async function saveFile(name,text,type){
+  const f=new File([text],name,{type});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});return true;}catch(e){if(e.name==='AbortError')return false;}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;
+}
+async function doImport(file){
+  let d;try{d=JSON.parse(await file.text());}catch{}
+  if(!d||d.app!=='string-shop'||!Array.isArray(d.customers)||!Array.isArray(d.jobs))return toast('이 프로그램의 백업 파일이 아닙니다.');
+  const s=v=>typeof v==='string'?v.slice(0,2000):'',n=v=>Number.isFinite(v)?v:0,t=v=>Number.isFinite(v)?v:null,dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'';
+  const ops=[],map={},cs=[...customers];let added=0;
+  for(const r of d.customers){
+    if(!r||!s(r.id)||!s(r.name))continue;
+    const c={id:s(r.id),name:s(r.name),phone:s(r.phone),memo:s(r.memo),updated:n(r.updated)};
+    const cur=cs.find(x=>x.id===c.id);
+    // 두 기기에서 따로 등록한 같은 고객(이름+전화번호 일치)은 하나로 합침
+    const twin=!cur&&digits(c.phone)&&cs.find(x=>x.name===c.name&&digits(x.phone)===digits(c.phone));
+    map[c.id]=twin?twin.id:c.id;
+    if(!twin&&(!cur||c.updated>cur.updated)){ops.push(['customers','put',c]);if(!cur)cs.push(c);}
+  }
+  for(const r of d.jobs){
+    if(!r||!s(r.id)||!dt(r.received)||!map[r.customerId])continue;
+    const cur=jobs.find(x=>x.id===r.id);if(cur&&cur.updated>=n(r.updated))continue;
+    if(!cur)added++;
+    ops.push(['jobs','put',{id:s(r.id),customerId:map[r.customerId],racket:s(r.racket),string:s(r.string),cross:s(r.cross),tm:t(r.tm),tc:t(r.tc),received:r.received,due:dt(r.due),dueTime:dt(r.due)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.dueTime)?r.dueTime:'',price:n(r.price),disc:n(r.disc),band:r.band===true,status:Object.hasOwn(ST,r.status)?r.status:'wait',paid:r.paid===true,pay:r.paid===true&&Object.hasOwn(PAY,r.pay)?r.pay:'',memo:s(r.memo),doneAt:n(r.doneAt),created:n(r.created),updated:n(r.updated)}]);
+  }
+  if(Array.isArray(d.strings)){const l=d.strings.map(s).filter(Boolean);ops.push(['meta','put',{k:'strings',v:uniq([...(meta.strings||[]),...l])}]);}
+  if(Array.isArray(d.stock)){
+    const m=new Map((meta.stock||[]).map(e=>[e.id,e]));
+    for(const e of d.stock){
+      if(!e||!s(e.id)||!s(e.string)||!dt(e.date)||(m.has(e.id)&&m.get(e.id).updated>=n(e.updated)))continue;
+      const c={id:s(e.id),string:s(e.string),date:e.date,created:n(e.created),updated:n(e.updated)};
+      if(e.type==='set'&&n(e.left)>=0)m.set(c.id,{...c,type:'set',left:n(e.left)});
+      if(e.type==='buy'&&n(e.qty)>0&&n(e.per)>0)m.set(c.id,{...c,type:'buy',qty:n(e.qty),cost:n(e.cost),per:n(e.per),memo:s(e.memo)});
+    }
+    ops.push(['meta','put',{k:'stock',v:[...m.values()]}]);
+  }
+  if(d.prices&&typeof d.prices==='object'){const p={};for(const [k,v] of Object.entries(d.prices))if(Number.isInteger(v)&&v>0)p[s(k)]=v;ops.push(['meta','put',{k:'prices',v:{...p,...meta.prices}}]);}
+  if(await commit(ops))toast(`불러왔습니다. 새 작업 ${added}건이 추가되었습니다.`);
+}
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)doImport(f);};
+
+/* ---------- 버튼 처리 ---------- */
+const act={
+  new(){openJob({received:ymd()},true);},
+  close(_,b){b.closest('dialog').close();},
+  filter(id){filter=id;renderJobs();},
+  edit(id){const j=jobs.find(x=>x.id===id);if(j)openJob(j,false);},
+  async next(id){const j=jobs.find(x=>x.id===id),to=j.status==='wait'?'done':'out';
+    if(await commit([['jobs','put',{...j,status:to,doneAt:to==='done'?Date.now():j.doneAt||0,updated:Date.now()}]])){if(to==='done')act.msg(id);toast(`${cust(j.customerId).name}님 ${ST[to]}`+(to==='out'&&j.price&&!j.paid?' (미결제)':''),()=>{if($('#msgDlg').open)$('#msgDlg').close();commit([['jobs','put',{...j,updated:Date.now()}]]);});}},
+  msg(id){const j=jobs.find(x=>x.id===id);if(!j)return;const c=cust(j.customerId),p=digits(c.phone);
+    $('#msgDlg').innerHTML=`<div class="dh"><h1 id="msgTitle">작업 완료 알림</h1><button class="btn" data-a="close">닫기</button></div><div class="dc"><label class="f">보낼 내용<textarea id="msgText" rows="4">${esc(`${c.name}님, 맡기신 ${j.racket||'라켓'} 스트링 작업이 완료되었습니다. 편하실 때 찾아가세요.`)}</textarea></label><div class="pays">${navigator.share?'<button class="btn pri" data-a="kakao">카톡 등으로 공유</button>':''}${p?`<button class="btn" data-a="sms" data-id="${p}">문자 보내기</button>`:''}<button class="btn" data-a="copy">내용 복사</button></div>${navigator.share?'<p class="sub" style="margin:12px 0 0">공유 화면에서 카카오톡을 고른 뒤 받는 사람을 선택하세요.</p>':''}</div>`;
+    $('#msgDlg').showModal();},
+  async kakao(){try{await navigator.share({text:$('#msgText').value});$('#msgDlg').close();}catch(e){if(e.name!=='AbortError')toast('공유 화면을 열지 못했습니다. 내용 복사를 이용해 주세요.');}},
+  sms(p){location.href=`sms:${p}?&body=${encodeURIComponent($('#msgText').value)}`;},
+  async copy(){const t=$('#msgText');try{await navigator.clipboard.writeText(t.value);}catch{t.select();document.execCommand('copy');}toast('복사했습니다. 카톡 대화창에 붙여넣으세요.');},
+  pay(id){const j=jobs.find(x=>x.id===id);if(!j)return;
+    $('#payDlg').innerHTML=`<div class="dh"><h1 id="payTitle">${won(j.price)} 결제</h1><button class="btn" data-a="close">닫기</button></div><div class="dc"><p>${esc(cust(j.customerId).name)}님, 어떻게 받으셨나요?</p><div class="pays">${Object.entries(PAY).map(([k,t])=>`<button class="btn" data-a="paid" data-id="${k}">${t}${k==='card'&&j.disc?` ${won(base(j))} (할인 제외)`:''}</button>`).join('')}</div>${j.disc?'<p class="sub" style="margin:12px 0 0">밴드가입가 할인은 현금과 계좌이체만 가능합니다. 카드를 고르면 할인 전 금액으로 기록됩니다.</p>':''}</div>`;
+    $('#payDlg').dataset.job=id;$('#payDlg').showModal();},
+  async paid(k){const j=jobs.find(x=>x.id===$('#payDlg').dataset.job);$('#payDlg').close();if(!j)return;
+    const n={...j,paid:true,pay:k,updated:Date.now()};if(k==='card')Object.assign(n,{price:base(j),disc:0,band:false});
+    if(await commit([['jobs','put',n]]))toast(`${won(n.price)} ${PAY[k]} 결제로 기록했습니다.`,()=>commit([['jobs','put',{...j,updated:Date.now()}]]));},
+  buy(n){openBuy(null,n||'');},
+  stock(n){shownStr=n;drawStock();$('#stockDlg').showModal();$('#stockDlg').scrollTop=0;},
+  editbuy(id){const e=meta.stock.find(x=>x.id===id);if(e)openBuy(e);},
+  async delstock(){const id=buyId;$('#buyDlg').close();await dropStock(id);},
+  delset:dropStock,
+  strings(_,b,k){addFor=k||null;drawStr();$('#strDlg').showModal();$('#strDlg').scrollTop=0;if(k)$('#strForm').elements.s.focus();},
+  async delstr(x){const l=strList(),at=l.indexOf(x),p=priceOf(x);
+    if(await commit([putStr(l.filter(v=>v!==x)),savePrice(x,0)])){drawStr();toast(`${x} 삭제했습니다.`,async()=>{const n=[...strList()];n.splice(at,0,x);await commit([putStr(n),savePrice(x,p)]);drawStr();});}},
+  async mvstr(x,b){const to=b.dataset.to,l=[...strList()],i=l.indexOf(x),t=to==='top'?0:to==='up'?i-1:i+1;
+    if(i<0||t<0||t>=l.length)return;
+    l.splice(i,1);l.splice(t,0,x);
+    if(!await commit([putStr(l)]))return;
+    drawStr();const q=[...document.querySelectorAll('[data-a=mvstr]')].filter(e=>e.dataset.id===x&&!e.disabled);(q.find(e=>e.dataset.to===to)||q[0])?.focus();},
+  async deljob(){const j=jobs.find(x=>x.id===editing);
+    if(j&&await commit([['jobs','delete',j.id]])){$('#jobDlg').close();toast('작업을 삭제했습니다.',()=>commit([['jobs','put',j]]));}},
+  dup(){const j=jobs.find(x=>x.id===editing);if(j)openJob({...fresh(j),price:priceOf(j.string)||base(j),disc:0,memo:''},true);},
+  pick,unpick(){pickedId=null;drawPicked();F.name.value='';F.phone.value='';$('#sug').hidden=true;F.name.focus();},
+  cust(id){shownCust=id;drawCust();$('#custDlg').showModal();},
+  async savecust(){const n=$('#cn').value.trim();if(!n)return toast('이름을 입력해 주세요.');
+    if(await commit([['customers','put',{...cust(shownCust),name:n,phone:tel($('#cp').value.trim()),memo:$('#cm').value.trim(),updated:Date.now()}]]))toast('고객 정보를 저장했습니다.');},
+  async delcust(){const c=cust(shownCust);if(await commit([['customers','delete',c.id]])){toast('고객을 삭제했습니다.',()=>commit([['customers','put',c]]));}},
+  custnew(){const l=jobs.filter(j=>j.customerId===shownCust).sort(byNew)[0];$('#custDlg').close();openJob(l?{...fresh(l),price:priceOf(l.string)||base(l),disc:0,memo:''}:{customerId:shownCust,received:ymd()},true);},
+  mon(d){const x=new Date(+month.slice(0,4),+month.slice(5)-1+ +d,1);month=ymd(x).slice(0,7);renderStat();},
+  import(){$('#file').click();},
+  async export(){
+    if(await saveFile(`허니스포츠스트링_백업_${ymd()}.json`,JSON.stringify({app:'string-shop',version:6,exported:new Date().toISOString(),customers,jobs,strings:meta.strings,prices:meta.prices,stock:meta.stock}),'application/json')){await commit([['meta','put',{k:'backup',v:Date.now()}]]);toast('백업 파일을 내보냈습니다.');}
+  },
+  async csv(){
+    // 수식으로 해석될 수 있는 값은 앞에 작은따옴표를 붙임
+    const q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+    const rows=[['접수일','고객','전화번호','라켓','스트링','가로 스트링','세로 텐션','가로 텐션','금액','밴드 할인','결제','상태','찾아갈 날','메모'],...[...jobs].sort(byNew).map(j=>{const c=cust(j.customerId);return [j.received,c.name,c.phone,j.racket,j.string,j.cross,j.tm,j.tc,j.price,j.disc||0,payName(j),ST[j.status],[j.due,j.dueTime].filter(Boolean).join(' '),j.memo];})];
+    if(await saveFile(`허니스포츠스트링_${ymd()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv'))toast('CSV 파일을 내보냈습니다.');
+  }
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a],[data-tab]');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);}else act[b.dataset.a](b.dataset.id,b);
+});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains(toastEl))([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(toastEl);}));
+$('#q').oninput=renderJobs;$('#cq').oninput=renderCust;
+// 켜 둔 화면에서도 기한 지남 표시가 갱신되도록 1분마다 다시 그림
+setInterval(()=>{if(db&&tab==='jobs'&&!document.hidden&&!document.querySelector('dialog[open]')&&document.activeElement===document.body)renderJobs();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!document.querySelector('dialog[open]'))render();});
+
+openDb().then(d=>{db=d;return load();}).catch(e=>{console.error(e);$('main').innerHTML='<div class="empty">이 브라우저에서는 저장소를 열 수 없습니다. 시크릿 모드라면 일반 창에서 다시 열어 주세요.</div>';});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.error);
+</script>
+</body>
+</html>
