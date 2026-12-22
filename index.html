@@ -244,7 +244,8 @@ dialog.small .dh{padding-top:14px}
 </form></dialog>
 
 <div id="toast" role="status" hidden></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
+<!-- 카톡으로 받은 파일은 종류가 표시되지 않아 숨겨질 수 있으므로 파일 종류를 제한하지 않음 -->
+<input type="file" id="file" hidden>
 
 <script>
 'use strict';
@@ -450,8 +451,8 @@ function renderData(){
   <h2>완료 안내 문구</h2><p class="sub" style="white-space:pre-wrap">${esc(meta.msg||TPL)}</p><p class="sub">미결제 입금 계좌: ${esc(meta.account||'미입력')}</p><button class="btn" data-a="tpl">문구 바꾸기</button>
   <h2>백업</h2><p>기록은 이 기기의 브라우저 안에만 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 정기적으로 백업하세요.</p>
   <p class="sub">작업 ${jobs.length}건 · 고객 ${customers.length}명 · 마지막 백업 ${meta.backup?new Date(meta.backup).toLocaleDateString('ko-KR'):'없음'}</p>
-  <div class="btns"><button class="btn pri" data-a="export">백업 파일 저장</button><button class="btn" data-a="import">백업 파일 불러오기</button><button class="btn" data-a="csv">엑셀용 CSV 저장</button></div>
-  <h2>다른 기기로 옮기기</h2><p>이 기기에서 백업 파일을 저장하고, 옮길 기기에서 불러오세요. 불러와도 원래 있던 기록은 지워지지 않고 합쳐지며, 같은 작업은 나중에 수정한 내용이 남습니다. 한쪽에서 삭제한 작업은 다른 쪽 백업을 불러오면 다시 나타날 수 있습니다.</p>
+  <div class="btns"><button class="btn pri" data-a="export">백업 파일 저장</button>${canSend()?'<button class="btn" data-a="sendbackup">카톡 등으로 보내기</button>':''}<button class="btn" data-a="import">백업 파일 불러오기</button><button class="btn" data-a="csv">엑셀용 CSV 저장</button></div>
+  <h2>다른 기기로 옮기기</h2><p>1. 이 기기에서 ‘카톡 등으로 보내기’나 ‘백업 파일 저장’으로 파일을 보냅니다.<br>2. 받은 휴대폰의 카톡에서 파일을 눌러 휴대폰에 저장합니다.<br>3. 그 휴대폰의 앱에서 ‘백업 파일 불러오기’를 누르고 저장한 파일을 고릅니다.</p><p>불러와도 원래 있던 기록은 지워지지 않고 합쳐지며, 같은 작업은 나중에 수정한 내용이 남습니다. 한쪽에서 삭제한 작업은 다른 쪽 백업을 불러오면 다시 나타날 수 있습니다.</p>
   <p class="sub">백업 파일에는 고객 이름과 전화번호, 입금 계좌가 들어 있으니 보관에 주의하세요.</p>`;
 }
 let custMap=new Map(),skipStr=false;
@@ -789,10 +790,13 @@ function drawCust(){
 }
 
 /* ---------- 백업 ---------- */
-async function saveFile(name,text,type){
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const canSend=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['a'],'a.txt',{type:'text/plain'})]}));}catch{return false;}};
+// send: 공유 화면으로 보내기. 아이폰은 저장도 공유 화면의 '파일에 저장'을 사용
+async function saveFile(name,text,type,send){
   const f=new File([text],name,{type});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f]});return true;}catch(e){if(e.name==='AbortError')return false;}
+  if((send||isIOS)&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});return true;}catch(e){if(e.name==='AbortError')return false;if(send){toast('공유 화면을 열지 못했습니다. 백업 파일 저장을 이용해 주세요.');return false;}}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;
@@ -803,7 +807,7 @@ function okDc(d){
 }
 async function doImport(file){
   let d;try{d=JSON.parse(await file.text());}catch{}
-  if(!d||d.app!=='string-shop'||!Array.isArray(d.customers)||!Array.isArray(d.jobs))return toast('이 프로그램의 백업 파일이 아닙니다.');
+  if(!d||d.app!=='string-shop'||!Array.isArray(d.customers)||!Array.isArray(d.jobs))return toast('이 앱의 백업 파일이 아닙니다. 이름에 ‘백업’이 들어간 파일을 골라 주세요.');
   const s=v=>typeof v==='string'?v.slice(0,2000):'',n=v=>Number.isFinite(v)?v:0,t=v=>Number.isFinite(v)?v:null,dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'';
   const ops=[],map={},cs=[...customers];let added=0;
   for(const r of d.customers){
@@ -896,9 +900,10 @@ const act={
   custnew(){const l=jobs.filter(j=>j.customerId===shownCust).sort(byNew)[0];$('#custDlg').close();openJob(l?{...fresh(l),price:priceOf(l.string)||base(l),disc:0,memo:''}:{customerId:shownCust,received:ymd()},true);},
   mon(d){const x=new Date(+month.slice(0,4),+month.slice(5)-1+ +d,1);month=ymd(x).slice(0,7);renderStat();},
   import(){$('#file').click();},
-  async export(){
-    if(await saveFile(`${fileShop()}_백업_${ymd()}.json`,JSON.stringify({app:'string-shop',version:10,dcs:meta.dcs,shop:meta.shop,msg:meta.msg,unpaid:meta.unpaid,account:meta.account,exported:new Date().toISOString(),customers,jobs,strings:meta.strings,prices:meta.prices,stock:meta.stock}),'application/json')){await commit([['meta','put',{k:'backup',v:Date.now()}]]);toast('백업 파일을 내보냈습니다.');}
+  async export(_,b,send){
+    if(await saveFile(`${fileShop()}_백업_${ymd()}.txt`,JSON.stringify({app:'string-shop',version:10,dcs:meta.dcs,shop:meta.shop,msg:meta.msg,unpaid:meta.unpaid,account:meta.account,exported:new Date().toISOString(),customers,jobs,strings:meta.strings,prices:meta.prices,stock:meta.stock}),'text/plain',send===true)){await commit([['meta','put',{k:'backup',v:Date.now()}]]);toast('백업 파일을 내보냈습니다.');}
   },
+  sendbackup(){return act.export(null,null,true);},
   async csv(){
     // 수식으로 해석될 수 있는 값은 앞에 작은따옴표를 붙임
     const q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
