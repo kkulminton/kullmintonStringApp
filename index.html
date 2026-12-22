@@ -238,7 +238,7 @@ const payName=j=>!j.paid?'미결제':PAY[j.pay]||'수단 미지정';
 // price는 실제 받을 금액(할인 후), disc는 할인액
 const BAND=1000,base=j=>(j.price||0)+(j.disc||0);
 const COMMON=['BG65','BG65 Titanium','BG66 Ultimax','BG80','BG80 Power','Exbolt 65','Exbolt 63','Aerobite','Nanogy 95','Nanogy 98'];
-let db,customers=[],jobs=[],meta={},tab='jobs',filter='wait',month=ymd().slice(0,7),editing=null,pickedId=null,shownCust=null;
+let shown=30,db,customers=[],jobs=[],meta={},tab='jobs',filter='wait',month=ymd().slice(0,7),editing=null,pickedId=null,shownCust=null;
 
 /* ---------- 저장소 (IndexedDB) ---------- */
 const openDb=()=>new Promise((ok,no)=>{
@@ -249,7 +249,7 @@ const openDb=()=>new Promise((ok,no)=>{
 const all=s=>new Promise((ok,no)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 // ops: [저장소, 'put'|'delete', 값] 목록을 한 트랜잭션으로 처리
 const write=ops=>new Promise((ok,no)=>{
-  const t=db.transaction(['customers','jobs','meta'],'readwrite');
+  const t=db.transaction(['customers','jobs','meta'],'readwrite',{durability:'relaxed'});
   for(const [s,m,v] of ops)t.objectStore(s)[m](v);
   t.oncomplete=()=>{chan&&chan.postMessage(1);ok();};t.onerror=t.onabort=()=>no(t.error);
 });
@@ -261,11 +261,20 @@ async function load(){
   meta=Object.fromEntries((await all('meta')).map(x=>[x.k,x.v]));
   render();
 }
+// 화면은 바로 바꾸고 저장은 뒤에서 진행. 실패하면 저장된 내용으로 되돌리고 알림
 async function commit(ops){
-  try{await write(ops);await load();return true;}
-  catch(e){toast('저장하지 못했습니다. 저장 공간을 확인해 주세요.');console.error(e);return false;}
+  const saved=write(ops);
+  for(const [st,m,v] of ops){
+    if(st==='meta'){meta[v.k]=v.v;continue;}
+    const l=st==='jobs'?jobs:customers,id=m==='put'?v.id:v,at=l.findIndex(x=>x.id===id);
+    if(m==='delete'){if(at>=0)l.splice(at,1);}
+    else{const n=st==='customers'?{...v,phone:tel(v.phone)}:v;if(at>=0)l[at]=n;else l.push(n);}
+  }
+  render();
+  saved.catch(async e=>{console.error(e);await load().catch(()=>{});alert('저장하지 못해 이전 상태로 되돌렸습니다. 저장 공간을 확인한 뒤 다시 입력해 주세요.');});
+  return true;
 }
-const cust=id=>customers.find(c=>c.id===id)||{name:'(삭제된 고객)',phone:''};
+const cust=id=>(custMap.get(id))||{name:'(삭제된 고객)',phone:''};
 const hm=(d=new Date())=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const ampm=t=>{if(!t)return '';const h=+t.slice(0,2),m=+t.slice(3);return `${h===12?'낮':h<12?'오전':'오후'} ${h%12||12}시${m?` ${m}분`:''}`;};
 // 오전 6시~오후 11시. 예전에 분까지 저장한 값은 그 작업에서만 선택지로 남김
@@ -278,7 +287,7 @@ function dueText(j){
   const t=new Date();t.setDate(t.getDate()+1);
   return (j.due===ymd()?'오늘':j.due===ymd(t)?'내일':md(j.due))+(j.dueTime?' '+ampm(j.dueTime):'');
 }
-const byNew=(a,b)=>b.received.localeCompare(a.received)||b.created-a.created;
+const byNew=(a,b)=>a.received<b.received?1:a.received>b.received?-1:b.created-a.created;
 
 const uniq=a=>[...new Set(a.filter(Boolean))];
 const sortStr=a=>uniq(a).sort((x,y)=>x.localeCompare(y,'ko',{numeric:true}));
@@ -360,7 +369,7 @@ function renderJobs(){
   $('#jobs').style.display=l.length?'':'block';
   $('#jobs').style.marginTop=q?'16px':'';
   const msg=q?'검색 결과가 없습니다.':!jobs.length?'아직 접수한 작업이 없습니다. ‘새 작업 접수’를 눌러 첫 라켓을 등록하세요.':filter==='wait'?'대기 중인 작업이 없습니다.':'해당하는 작업이 없습니다.';
-  $('#jobs').innerHTML=l.slice(0,300).map((j,i)=>card(j,!q&&filter==='wait'?i+1:0)).join('')+(l.length>300?'<p class="sub">최근 300건만 표시합니다. 이전 작업은 검색으로 찾으세요.</p>':'')||`<div class="empty sub">${msg}</div>`;
+  $('#jobs').innerHTML=l.slice(0,shown).map((j,i)=>card(j,!q&&filter==='wait'?i+1:0)).join('')+(l.length>shown?`<button class="btn" data-a="more">더 보기 (${l.length-shown}건 남음)</button>`:'')||`<div class="empty sub">${msg}</div>`;
 }
 function renderCust(){
   const q=$('#cq').value.trim().toLowerCase(),d=digits(q);
@@ -389,7 +398,9 @@ function renderData(){
   <h2>다른 기기로 옮기기</h2><p>이 기기에서 백업 파일을 저장하고, 옮길 기기에서 불러오세요. 불러와도 원래 있던 기록은 지워지지 않고 합쳐지며, 같은 작업은 나중에 수정한 내용이 남습니다. 한쪽에서 삭제한 작업은 다른 쪽 백업을 불러오면 다시 나타날 수 있습니다.</p>
   <p class="sub">백업 파일에는 고객 이름과 전화번호가 들어 있으니 보관에 주의하세요.</p>`;
 }
+let custMap=new Map(),skipStr=false;
 function render(){
+  custMap=new Map(customers.map(c=>[c.id,c]));
   $('#brand').textContent=document.title=shop();$('meta[name=apple-mobile-web-app-title]').content=shop();
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#title').textContent={jobs:'작업',cust:'고객',stock:'재고',stat:'정산',data:'설정'}[tab];
@@ -399,7 +410,7 @@ function render(){
   $('#notice').innerHTML=old&&tab!=='data'?`<div class="notice"><span>${meta.backup?'백업한 지 2주가 지났습니다.':'아직 백업한 적이 없습니다.'}</span><button class="btn" data-a="export">지금 백업</button></div>`:'';
   if($('#custDlg').open)drawCust();
   if($('#stockDlg').open)drawStock();
-  if($('#strDlg').open&&!document.activeElement.dataset.price)drawStr();
+  if($('#strDlg').open&&!skipStr)drawStr();
 }
 let tt;const toastEl=$('#toast');
 function toast(m,undo){
@@ -434,7 +445,7 @@ function openJob(j,isNew){
   strAuto=isNew&&j.string===undefined;
   if(strAuto){setStr('string',strList()[0]);if(F.string.value)fillPrice();}
   drawTotal();drawPicked();
-  if(!$('#jobDlg').open)$('#jobDlg').showModal();
+  if(!$('#jobDlg').open){lastSave=0;$('#jobDlg').showModal();}
   $('#jobDlg').scrollTop=0;
   if(isNew)(pickedId?F.racket:F.name).focus();
 }
@@ -540,7 +551,9 @@ $('#stockDlg').addEventListener('submit',async ev=>{
 });
 $('#strForm').elements.p.oninput=e=>wonIn(e.target);
 $('#strList').addEventListener('input',e=>wonIn(e.target));
-$('#strList').addEventListener('change',async e=>{const n=e.target.dataset.price,v=wonIn(e.target);if(await commit([savePrice(n,v)]))toast(v?`${n} 가격을 ${won(v)}으로 저장했습니다.`:`${n} 가격을 지웠습니다.`);});
+$('#strList').addEventListener('change',async e=>{const n=e.target.dataset.price,v=wonIn(e.target);
+  // 이때 목록을 다시 그리면 이어서 누른 버튼이 사라져 눌리지 않음
+  skipStr=true;const ok=commit([savePrice(n,v)]);skipStr=false;if(await ok)toast(v?`${n} 가격을 ${won(v)}으로 저장했습니다.`:`${n} 가격을 지웠습니다.`);});
 $('#strForm').onsubmit=async e=>{
   e.preventDefault();const i=e.target.elements.s,pf=e.target.elements.p,pv=wonIn(pf),v=i.value.trim().replace(/\s+/g,' ');
   if(!v)return toast('스트링 이름을 입력해 주세요.');
@@ -562,8 +575,10 @@ function fillPrice(){
   const last=n&&jobs.filter(j=>j.string===n&&j.price).sort(byNew)[0],v=reg||(last?base(last):0);
   F.price.value=v?v.toLocaleString('ko-KR'):'';autoPrice=true;drawTotal();
 }
+let lastSave=0;
 $('#jobForm').onsubmit=async e=>{
   e.preventDefault();
+  if(Date.now()-lastSave<500)return; // 빠르게 두 번 눌러도 한 번만 저장
   const more=e.submitter&&e.submitter.value==='more';
   const fail=(m,f)=>{$('#err').textContent=m;f.focus();toast(m);};
   const name=F.name.value.trim(),phone=tel(F.phone.value.trim());
@@ -589,8 +604,8 @@ $('#jobForm').onsubmit=async e=>{
   const band=F.band.checked&&F.pay.value!=='card',gross=+digits(F.price.value),disc=band?Math.min(BAND,gross):0;
   const j={id:editing||uid(),customerId:cid,racket:F.racket.value.trim(),string:F.string.value,cross:F.hybrid.checked?F.cross.value:'',tm,tc,received:F.received.value,due:F.due.value,dueTime:F.dueTime.value,price:gross-disc,disc,band,status:F.status.value,paid:!!F.pay.value,pay:PAY[F.pay.value]?F.pay.value:'',memo:F.memo.value.trim(),doneAt:F.status.value==='wait'?0:old&&old.status!=='wait'?old.doneAt||0:Date.now(),created:old?old.created:Date.now(),updated:Date.now()};
   ops.push(['jobs','put',j]);
+  lastSave=Date.now();
   if(!await commit(ops))return;
-  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if(more){openJob({...fresh(j),due:j.due,dueTime:j.dueTime,received:j.received,racket:'',memo:''},true);toast('저장했습니다. 다음 라켓을 입력하세요.');}
   else{$('#jobDlg').close();if(old&&old.status==='wait'&&j.status==='done')act.msg(j.id);toast('저장했습니다.');}
 };
@@ -658,7 +673,8 @@ $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)doImpor
 const act={
   new(){openJob({received:ymd()},true);},
   close(_,b){b.closest('dialog').close();},
-  filter(id){filter=id;renderJobs();},
+  more(){shown+=30;renderJobs();},
+  filter(id){filter=id;shown=30;renderJobs();},
   edit(id){const j=jobs.find(x=>x.id===id);if(j)openJob(j,false);},
   async next(id){const j=jobs.find(x=>x.id===id),to=j.status==='wait'?'done':'out';
     if(await commit([['jobs','put',{...j,status:to,doneAt:to==='done'?Date.now():j.doneAt||0,updated:Date.now()}]])){if(to==='done')act.msg(id);toast(`${cust(j.customerId).name}님 ${ST[to]}`+(to==='out'&&j.price&&!j.paid?' (미결제)':''),()=>{if($('#msgDlg').open)$('#msgDlg').close();commit([['jobs','put',{...j,updated:Date.now()}]]);});}},
@@ -718,12 +734,12 @@ $('#v-data').addEventListener('submit',async e=>{
   if(!v)return toast('상점명을 입력해 주세요.');
   if(await commit([['meta','put',{k:'shop',v}]]))toast(`상점명을 ${v}(으)로 바꿨습니다.`);
 });
-$('#q').oninput=renderJobs;$('#cq').oninput=renderCust;
+$('#q').oninput=()=>{shown=30;renderJobs();};$('#cq').oninput=renderCust;
 // 켜 둔 화면에서도 기한 지남 표시가 갱신되도록 1분마다 다시 그림
 setInterval(()=>{if(db&&tab==='jobs'&&!document.hidden&&!document.querySelector('dialog[open]')&&document.activeElement===document.body)renderJobs();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db&&!document.querySelector('dialog[open]'))render();});
 
-openDb().then(d=>{db=d;return load();}).catch(e=>{console.error(e);$('main').innerHTML='<div class="empty">이 브라우저에서는 저장소를 열 수 없습니다. 시크릿 모드라면 일반 창에서 다시 열어 주세요.</div>';});
+openDb().then(d=>{db=d;return load();}).then(()=>{if(jobs.length&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}).catch(e=>{console.error(e);$('main').innerHTML='<div class="empty">이 브라우저에서는 저장소를 열 수 없습니다. 시크릿 모드라면 일반 창에서 다시 열어 주세요.</div>';});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.error);
 </script>
 </body>
