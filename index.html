@@ -410,7 +410,9 @@ function card(j){
 // 간단히 보기: (작업 대기만 순번) 이름, 가로 텐션, 스트링, 접수일, 가격, 진행 상태. 기한이 지나면 순번이 주황색
 function line(j,no){
   const late=isLate(j),next={wait:'작업 완료',done:'전달 완료'}[j.status];
-  return `<article class="tag line"><button class="body" data-a="edit" data-id="${esc(j.id)}"><span class="no ${late?'late':''}"${late?' title="기한 지남"':''}${no?'':' hidden'}>${no||''}</span><b class="nm">${esc(cust(j.customerId).name)}</b><b class="tn">${j.tc??'-'}</b><span class="sub ds">${strings(j)} · ${md(j.received)} 접수 · ${won(j.price)} · <b class="${payName(j)==='미결제'?'un':'pd'}">${payName(j)}</b></span></button><span class="act"><span class="badge">${ST[j.status]}</span>${next?`<button class="btn pri" data-a="next" data-id="${esc(j.id)}">${next}</button>`:''}</span></article>`;
+  // 작업 대기는 찾아갈 날짜와 시간, 나머지는 접수일
+  const when=j.status!=='wait'?`${md(j.received)} 접수`:j.due?`<span class="${late?'un':''}">${md(j.due)}${j.dueTime?' '+ampm(j.dueTime):''}까지</span>`:'찾아갈 날 미정';
+  return `<article class="tag line"><button class="body" data-a="edit" data-id="${esc(j.id)}"><span class="no ${late?'late':''}"${late?' title="기한 지남"':''}${no?'':' hidden'}>${no||''}</span><b class="nm">${esc(cust(j.customerId).name)}</b><b class="tn">${j.tc??'-'}</b><span class="sub ds">${strings(j)} · ${when} · ${won(j.price)} · <b class="${payName(j)==='미결제'?'un':'pd'}">${payName(j)}</b></span></button><span class="act"><span class="badge">${ST[j.status]}</span>${next?`<button class="btn pri" data-a="next" data-id="${esc(j.id)}">${next}</button>`:''}</span></article>`;
 }
 function renderJobs(){
   const q=$('#q').value.trim().toLowerCase(),qd=/^[\d\s-]+$/.test(q)?digits(q):'';
