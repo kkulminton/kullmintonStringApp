@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>허니스포츠 스트링</title>
+<title>꿀민턴 스트링</title>
 <meta name="theme-color" content="#f1f4f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111917" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="허니스포츠">
+<meta name="apple-mobile-web-app-title" content="꿀민턴">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -113,7 +113,7 @@ dialog.small .dh{padding-top:14px}
 </head>
 <body>
 <div class="app">
-  <header><div><div class="brand">허니스포츠 스트링</div><h1 id="title">작업</h1></div><button class="btn pri" data-a="new">새 작업 접수</button></header>
+  <header><div><div class="brand" id="brand">꿀민턴 스트링</div><h1 id="title">작업</h1></div><button class="btn pri" data-a="new">새 작업 접수</button></header>
   <main>
     <div id="notice"></div>
     <section id="v-jobs">
@@ -229,6 +229,8 @@ function telInput(f){
   while(i<v.length&&c<k)if(/\d/.test(v[i++]))c++;
   f.value=v;f.setSelectionRange(i,i);
 }
+const SHOP='꿀민턴 스트링',shop=()=>meta.shop||SHOP;
+const fileShop=()=>shop().replace(/[^\p{L}\p{N}_-]/gu,'')||'스트링장부';
 const uid=()=>Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
 const ST={wait:'작업 대기',done:'작업 완료',out:'전달 완료'};
 const PAY={cash:'현금',transfer:'계좌이체',card:'카드'};
@@ -379,7 +381,8 @@ function renderStat(){
   <h2>미결제 전체 ${un.length?`· ${un.length}건 ${won(sum(un))}`:''}</h2>${un.length?`<div class="list">${un.map(j=>`<button class="row" data-a="edit" data-id="${esc(j.id)}"><span>${esc(cust(j.customerId).name)}<br><span class="sub">${md(j.received)} · ${strings(j)}</span></span><b class="num">${won(j.price)}</b></button>`).join('')}</div>`:'<p class="sub">미결제 작업이 없습니다.</p>'}`;
 }
 function renderData(){
-  $('#v-data').innerHTML=`<h2 style="margin-top:0">스트링</h2><p class="sub">접수할 때 고를 수 있는 스트링 ${strList().length}종</p><button class="btn" data-a="strings">스트링·가격 관리</button>
+  $('#v-data').innerHTML=`<h2 style="margin-top:0">상점명</h2><form id="shopForm" class="addrow" autocomplete="off"><input class="search" name="shop" maxlength="30" value="${esc(shop())}" aria-label="상점명"><button class="btn pri">저장</button></form><p class="sub">화면 위쪽과 백업 파일 이름에 표시됩니다.</p>
+  <h2>스트링</h2><p class="sub">접수할 때 고를 수 있는 스트링 ${strList().length}종</p><button class="btn" data-a="strings">스트링·가격 관리</button>
   <h2>백업</h2><p>기록은 이 기기의 브라우저 안에만 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 정기적으로 백업하세요.</p>
   <p class="sub">작업 ${jobs.length}건 · 고객 ${customers.length}명 · 마지막 백업 ${meta.backup?new Date(meta.backup).toLocaleDateString('ko-KR'):'없음'}</p>
   <div class="btns"><button class="btn pri" data-a="export">백업 파일 저장</button><button class="btn" data-a="import">백업 파일 불러오기</button><button class="btn" data-a="csv">엑셀용 CSV 저장</button></div>
@@ -387,6 +390,7 @@ function renderData(){
   <p class="sub">백업 파일에는 고객 이름과 전화번호가 들어 있으니 보관에 주의하세요.</p>`;
 }
 function render(){
+  $('#brand').textContent=document.title=shop();$('meta[name=apple-mobile-web-app-title]').content=shop();
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#title').textContent={jobs:'작업',cust:'고객',stock:'재고',stat:'정산',data:'설정'}[tab];
   ['jobs','cust','stock','stat','data'].forEach(t=>$('#v-'+t).hidden=t!==tab);
@@ -644,6 +648,7 @@ async function doImport(file){
     }
     ops.push(['meta','put',{k:'stock',v:[...m.values()]}]);
   }
+  if(!meta.shop&&s(d.shop).trim())ops.push(['meta','put',{k:'shop',v:s(d.shop).trim().slice(0,30)}]);
   if(d.prices&&typeof d.prices==='object'){const p={};for(const [k,v] of Object.entries(d.prices))if(Number.isInteger(v)&&v>0)p[s(k)]=v;ops.push(['meta','put',{k:'prices',v:{...p,...meta.prices}}]);}
   if(await commit(ops))toast(`불러왔습니다. 새 작업 ${added}건이 추가되었습니다.`);
 }
@@ -694,13 +699,13 @@ const act={
   mon(d){const x=new Date(+month.slice(0,4),+month.slice(5)-1+ +d,1);month=ymd(x).slice(0,7);renderStat();},
   import(){$('#file').click();},
   async export(){
-    if(await saveFile(`허니스포츠스트링_백업_${ymd()}.json`,JSON.stringify({app:'string-shop',version:6,exported:new Date().toISOString(),customers,jobs,strings:meta.strings,prices:meta.prices,stock:meta.stock}),'application/json')){await commit([['meta','put',{k:'backup',v:Date.now()}]]);toast('백업 파일을 내보냈습니다.');}
+    if(await saveFile(`${fileShop()}_백업_${ymd()}.json`,JSON.stringify({app:'string-shop',version:7,shop:meta.shop,exported:new Date().toISOString(),customers,jobs,strings:meta.strings,prices:meta.prices,stock:meta.stock}),'application/json')){await commit([['meta','put',{k:'backup',v:Date.now()}]]);toast('백업 파일을 내보냈습니다.');}
   },
   async csv(){
     // 수식으로 해석될 수 있는 값은 앞에 작은따옴표를 붙임
     const q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
     const rows=[['접수일','고객','전화번호','라켓','스트링','가로 스트링','세로 텐션','가로 텐션','금액','밴드 할인','결제','상태','찾아갈 날','메모'],...[...jobs].sort(byNew).map(j=>{const c=cust(j.customerId);return [j.received,c.name,c.phone,j.racket,j.string,j.cross,j.tm,j.tc,j.price,j.disc||0,payName(j),ST[j.status],[j.due,j.dueTime].filter(Boolean).join(' '),j.memo];})];
-    if(await saveFile(`허니스포츠스트링_${ymd()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv'))toast('CSV 파일을 내보냈습니다.');
+    if(await saveFile(`${fileShop()}_${ymd()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv'))toast('CSV 파일을 내보냈습니다.');
   }
 };
 document.addEventListener('click',e=>{
@@ -708,6 +713,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0);}else act[b.dataset.a](b.dataset.id,b);
 });
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains(toastEl))([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(toastEl);}));
+$('#v-data').addEventListener('submit',async e=>{
+  e.preventDefault();const v=e.target.elements.shop.value.trim().replace(/\s+/g,' ');
+  if(!v)return toast('상점명을 입력해 주세요.');
+  if(await commit([['meta','put',{k:'shop',v}]]))toast(`상점명을 ${v}(으)로 바꿨습니다.`);
+});
 $('#q').oninput=renderJobs;$('#cq').oninput=renderCust;
 // 켜 둔 화면에서도 기한 지남 표시가 갱신되도록 1분마다 다시 그림
 setInterval(()=>{if(db&&tab==='jobs'&&!document.hidden&&!document.querySelector('dialog[open]')&&document.activeElement===document.body)renderJobs();},60000);
