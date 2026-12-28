@@ -170,6 +170,7 @@ dialog.small .dh{padding-top:14px}
   <div class="dc">
     <div id="picked" class="picked" hidden></div>
     <div id="custInputs">
+      <button type="button" class="btn" id="contactBtn" data-a="contact" hidden>연락처에서 가져오기</button>
       <div class="two"><label class="f">고객 이름<input name="name"></label><label class="f">전화번호<input name="phone" type="tel" inputmode="tel" placeholder="숫자만 입력"></label></div>
       <div id="sug" class="list" hidden></div>
     </div>
@@ -535,6 +536,8 @@ function suggest(){
   $('#sug').innerHTML=l.map(c=>`<button type="button" class="row" data-a="pick" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><span class="sub">${esc(c.phone||'전화번호 없음')}</span></button>`).join('');
 }
 F.name.oninput=F.phone.oninput=suggest;
+// 안드로이드 크롬 등 연락처 선택 기능이 있는 곳에서만 버튼 표시
+if('contacts' in navigator&&'ContactsManager' in window)$('#contactBtn').hidden=false;
 document.addEventListener('input',e=>{if(e.target.type==='tel'&&!e.isComposing)telInput(e.target);});
 F.hybrid.onchange=()=>{$('#crossBox').hidden=!F.hybrid.checked;if(F.hybrid.checked)F.cross.focus();};
 F.price.oninput=()=>{wonIn(F.price);autoPrice=false;drawTotal();};
@@ -894,6 +897,19 @@ const act={
   async deljob(){const j=jobs.find(x=>x.id===editing);
     if(j&&await commit([['jobs','delete',j.id]])){$('#jobDlg').close();toast('작업을 삭제했습니다.',()=>commit([['jobs','put',j]]));}},
   dup(){const j=jobs.find(x=>x.id===editing);if(j)openJob({...fresh(j),price:priceOf(j.string)||base(j),disc:0,memo:''},true);},
+  async contact(){
+    try{
+      const [c]=await navigator.contacts.select(['name','tel'],{multiple:false});
+      if(!c)return;
+      if(c.name&&c.name[0])F.name.value=c.name[0].trim();
+      if(c.tel&&c.tel[0]){
+        let d=digits(c.tel[0]);
+        if(d.startsWith('82'))d='0'+d.slice(2);
+        F.phone.value=tel(d);
+      }
+      suggest();
+    }catch(err){if(err.name!=='AbortError')toast('연락처를 가져오지 못했습니다.');}
+  },
   pick,unpick(){pickedId=null;drawPicked();F.name.value='';F.phone.value='';$('#sug').hidden=true;F.name.focus();},
   cust(id){shownCust=id;drawCust();$('#custDlg').showModal();},
   async savecust(){const n=$('#cn').value.trim();if(!n)return toast('이름을 입력해 주세요.');
