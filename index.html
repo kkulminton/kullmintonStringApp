@@ -458,11 +458,31 @@ function calc(list){
   const profit=rev-cost;
   return {n,rev,cost,profit,rate:rev?Math.round(profit/rev*1000)/10:null,miss};
 }
+// 스트링별 사용 건수, 원가, 전체수익, 자루당 수익 (결제 완료 작업 기준, 가로·세로가 다르면 반씩)
+function stringStats(list){
+  const v={};
+  for(const j of list){
+    if(!j.string)continue;
+    const parts=j.cross&&j.cross!==j.string?[[j.string,.5],[j.cross,.5]]:[[j.string,1]];
+    for(const [n,sh] of parts){
+      const s=v[n]||(v[n]={name:n,n:0,bags:0,rev:0,cost:0,miss:0});
+      s.n++;
+      if(j.paid&&j.price){
+        s.bags+=sh;s.rev+=j.price*sh;
+        const u=unitCost(n,j.received);
+        if(u==null)s.miss++;else s.cost+=u*sh;
+      }
+    }
+  }
+  return Object.values(v).map(s=>{
+    const cost=Math.round(s.cost),rev=Math.round(s.rev),profit=rev-cost;
+    return {...s,cost,rev,profit,per:s.bags?Math.round(profit/s.bags):null};
+  }).sort((a,b)=>b.n-a.n);
+}
 function renderStat(){
   const l=jobs.filter(j=>j.received.startsWith(month)),sum=a=>a.reduce((s,j)=>s+(j.price||0),0);
   const un=jobs.filter(j=>!j.paid&&j.price).sort(byNew),cnt={};
-  l.forEach(j=>[...new Set([j.string,j.cross].filter(Boolean))].forEach(s=>cnt[s]=(cnt[s]||0)+1));
-  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const top=stringStats(l).slice(0,10);
   const M=calc(l),days=uniq(l.map(j=>j.received)).sort().reverse();
   const rate=r=>r==null?'-':r+'%';
   const profit=`<h2>수익</h2><div class="list"><div class="row"><span>받은 금액 (매출)</span><b class="num">${won(M.rev)}</b></div><div class="row"><span>스트링 원가 <span class="sub">${M.miss?`원가 미입력 ${M.miss}건`:'롤 구매가 기준'}</span></span><b class="num">-${won(M.cost)}</b></div><div class="row"><span>수익</span><b class="num">${won(M.profit)}</b></div><div class="row"><span>수익률</span><b class="num">${rate(M.rate)}</b></div></div>`;
@@ -472,11 +492,11 @@ function renderStat(){
   ${(b=>b.length?`<p style="margin-top:12px">이 달 스트링 구매 <b class="num">${won(b.reduce((a,e)=>a+e.qty*e.cost,0))}</b> <span class="sub">${b.reduce((a,e)=>a+e.qty,0)}롤</span></p>`:'')((meta.stock||[]).filter(e=>e.type==='buy'&&e.date.startsWith(month)))}
   <p class="sub" style="margin-top:10px">접수일 기준으로 집계합니다.${l.some(j=>j.disc)?' 금액은 할인을 뺀 금액입니다.':''} 수익률은 (받은 금액 − 스트링 원가) ÷ 받은 금액이며, 결제 완료 작업만 계산합니다.</p>
   ${profit}
-  ${daily}
+  <h2>미결제 전체 ${un.length?`· ${un.length}건 ${won(sum(un))}`:''}</h2>${un.length?`<div class="list">${un.map(j=>`<button class="row" data-a="edit" data-id="${esc(j.id)}"><span>${esc(cust(j.customerId).name)}<br><span class="sub">${md(j.received)} · ${strings(j)}</span></span><b class="num">${won(j.price)}</b></button>`).join('')}</div>`:'<p class="sub">미결제 작업이 없습니다.</p>'}
   <h2>결제수단별 받은 금액</h2><div class="list">${[...Object.keys(PAY),''].map(k=>{const a=l.filter(j=>j.paid&&j.price&&(PAY[j.pay]?j.pay:'')===k);return k||a.length?`<div class="row"><span>${PAY[k]||'수단 미지정'} <span class="sub">${a.length}건</span></span><b class="num">${won(sum(a))}</b></div>`:'';}).join('')}</div>
   ${(d=>d.length?`<h2>할인</h2><div class="list">${uniq(d.map(j=>dcOf(j)?dcOf(j).name:'할인')).map(n=>{const a=d.filter(j=>(dcOf(j)?dcOf(j).name:'할인')===n);return `<div class="row"><span>${esc(n)} <span class="sub">${a.length}건</span></span><b class="num">-${won(a.reduce((x,j)=>x+j.disc,0))}</b></div>`;}).join('')}</div>`:'')(l.filter(j=>j.disc))}
-  <h2>많이 쓴 스트링</h2>${top.length?`<div class="list">${top.map(([s,n])=>`<div class="row"><span>${esc(s)}</span><span class="num">${n}건</span></div>`).join('')}</div>`:'<p class="sub">이 달에 기록된 스트링이 없습니다.</p>'}
-  <h2>미결제 전체 ${un.length?`· ${un.length}건 ${won(sum(un))}`:''}</h2>${un.length?`<div class="list">${un.map(j=>`<button class="row" data-a="edit" data-id="${esc(j.id)}"><span>${esc(cust(j.customerId).name)}<br><span class="sub">${md(j.received)} · ${strings(j)}</span></span><b class="num">${won(j.price)}</b></button>`).join('')}</div>`:'<p class="sub">미결제 작업이 없습니다.</p>'}`;
+  <h2>많이 쓴 스트링</h2>${top.length?`<div class="list">${top.map(s=>`<div class="row"><span>${esc(s.name)} <span class="sub">${s.n}건${s.miss?` · 원가 미입력 ${s.miss}건`:''}</span></span><span class="num">${s.bags?`전체수익 ${won(s.profit)}<br><span class="sub">원가 ${won(s.cost)} · 자루당 수익 ${won(s.per)}</span>`:'<span class="sub">결제 기록 없음</span>'}</span></div>`).join('')}</div><p class="sub" style="margin-top:6px">결제 완료 작업 기준입니다. 가로·세로가 다른 스트링은 금액과 원가를 반씩 나눠 계산합니다.</p>`:'<p class="sub">이 달에 기록된 스트링이 없습니다.</p>'}
+  ${daily}`;
 }
 function renderData(){
   $('#v-data').innerHTML=`<h2 style="margin-top:0">상점명</h2><form id="shopForm" class="addrow" autocomplete="off"><input class="search" name="shop" maxlength="30" value="${esc(shop())}" aria-label="상점명"><button class="btn pri">저장</button></form><p class="sub">화면 위쪽과 백업 파일 이름에 표시됩니다.</p>
